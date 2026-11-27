@@ -1,0 +1,46 @@
+# RepoScore v2.0 — hardened polyglot sandbox image
+# Node 20 LTS + Python 3.11 + git/ripgrep + semgrep/bandit/ruff/pytest, non-root by default.
+FROM python:3.11-slim AS base
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    NPM_CONFIG_FUND=false \
+    NPM_CONFIG_AUDIT=false
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates curl git ripgrep procps build-essential tini \
+ && rm -rf /var/lib/apt/lists/*
+
+# Node.js 20 LTS
+ARG NODE_VERSION=20.19.0
+RUN curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" \
+      -o /tmp/node.tar.xz \
+ && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
+ && rm /tmp/node.tar.xz \
+ && node --version && npm --version
+
+# Python tooling used by the analyst modules.
+RUN pip install --no-cache-dir \
+      semgrep==1.96.0 \
+      bandit==1.7.10 \
+      ruff==0.9.6 \
+      pytest==8.3.4 \
+      pytest-cov==6.0.0 \
+      mypy==1.14.1
+
+# Non-root execution user (UID 1000) — the runner also pins user="1000:1000".
+RUN groupadd --gid 1000 sandboxuser \
+ && useradd --uid 1000 --gid 1000 --create-home --shell /usr/sbin/nologin sandboxuser
+
+RUN mkdir -p /workspace /tmp/work \
+ && chown -R 1000:1000 /workspace /tmp/work /home/sandboxuser
+
+WORKDIR /workspace
+USER 1000:1000
+
+# Entrypoint is intentionally tini so orphaned build children cannot outlive the container.
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["bash"]

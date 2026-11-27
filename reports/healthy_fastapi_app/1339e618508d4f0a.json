@@ -1,0 +1,684 @@
+{
+  "audit_id": "1339e618508d4f0a",
+  "schema_version": "2.0-bridge",
+  "target_name": "healthy_fastapi_app",
+  "target_uri": "/home/user/reposcore/tests/fixtures/healthy_fastapi_app",
+  "started_at": "2026-11-27T16:36:06.572115Z",
+  "completed_at": "2026-11-27T16:36:07.626413Z",
+  "offline_mode": true,
+  "sandbox_available": true,
+  "manifest": {
+    "root": "/tmp/reposcore-fzmfz6vw/repo",
+    "target_name": "healthy_fastapi_app",
+    "total_files": 14,
+    "analyzed_files": 14,
+    "total_bytes": 5001,
+    "total_loc": 183,
+    "languages": [
+      {
+        "language": "Python",
+        "files": 8,
+        "bytes": 3420,
+        "loc": 122
+      },
+      {
+        "language": "Markdown",
+        "files": 1,
+        "bytes": 785,
+        "loc": 34
+      },
+      {
+        "language": "TOML",
+        "files": 1,
+        "bytes": 348,
+        "loc": 15
+      },
+      {
+        "language": "YAML",
+        "files": 1,
+        "bytes": 265,
+        "loc": 12
+      }
+    ],
+    "stacks": [
+      {
+        "name": "FastAPI",
+        "kind": "backend",
+        "ecosystem": "python",
+        "package_root": ".",
+        "version": null,
+        "signals": [
+          "requirements:fastapi"
+        ],
+        "capabilities": [
+          "rest_routes",
+          "openapi"
+        ]
+      },
+      {
+        "name": "Pydantic",
+        "kind": "other",
+        "ecosystem": "python",
+        "package_root": ".",
+        "version": null,
+        "signals": [
+          "requirements:pydantic"
+        ],
+        "capabilities": [
+          "validation"
+        ]
+      },
+      {
+        "name": "GitHub Actions",
+        "kind": "devops",
+        "ecosystem": "config",
+        "package_root": ".",
+        "version": null,
+        "signals": [
+          ".github/workflows/ci.yml"
+        ],
+        "capabilities": [
+          "ci_cd"
+        ]
+      }
+    ],
+    "databases": [],
+    "package_roots": [
+      "."
+    ],
+    "entry_points": [
+      {
+        "path": "app/main.py",
+        "kind": "server_entry",
+        "evidence": "conventional path main.py"
+      }
+    ],
+    "route_files": [
+      {
+        "path": "app/main.py",
+        "ecosystem": "python",
+        "routes_found": 1,
+        "mutation_routes": 0,
+        "auth_guarded": false,
+        "auth_signals": []
+      },
+      {
+        "path": "app/routers/rooms.py",
+        "ecosystem": "python",
+        "routes_found": 3,
+        "mutation_routes": 2,
+        "auth_guarded": true,
+        "auth_signals": [
+          "Depends(require_token"
+        ]
+      }
+    ],
+    "auth_candidates": [
+      "app/routers/rooms.py"
+    ],
+    "upload_handlers": [],
+    "test_runners": [
+      "pytest"
+    ],
+    "test_files": [
+      "tests/conftest.py",
+      "tests/test_rooms.py"
+    ],
+    "lockfiles": [
+      "requirements.txt"
+    ],
+    "env_example_files": [
+      ".env.example"
+    ],
+    "ci_files": [
+      ".github/workflows/ci.yml"
+    ],
+    "docker_files": [],
+    "migrations": [],
+    "top_level_dirs": [
+      ".github",
+      "app",
+      "tests"
+    ],
+    "ignored_paths": [],
+    "truncated": false
+  },
+  "overall_score": 90.25,
+  "uncapped_score": 90.25,
+  "overall_confidence": 0.5879,
+  "grade": "A+",
+  "production_ready": true,
+  "critical_alerts": [],
+  "cap_applied": null,
+  "factors": {
+    "security": {
+      "factor": "security",
+      "weight": 0.25,
+      "raw_score": 100.0,
+      "weighted_contribution": 25.0,
+      "confidence": 0.5,
+      "checks_run": 4,
+      "checks_skipped": 5,
+      "skip_reasons": [
+        "no file-upload handlers detected",
+        "no multi-tenant identifiers found (single-tenant or not a SaaS app)",
+        "no billing/payment modules detected",
+        "executable not available: bandit",
+        "executable not available: semgrep"
+      ],
+      "summary": "Secret scan: high-entropy/structured patterns over all analysed files. security.bandit could not run (executable not available: bandit). security.semgrep could not run (executable not available: semgrep). 5 check(s) skipped.",
+      "findings": [],
+      "tool_runs": [
+        {
+          "check_id": "security.secret-scan",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "14 secret patterns over 14 files; 0 confirmed hits",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "security.sast-heuristics",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "14 injection/XSS/transport rules; 0 hits",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "security.upload-handlers",
+          "status": "SKIPPED",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 0.0,
+          "achieved_weight": 0.0,
+          "skip_reason": "no file-upload handlers detected",
+          "detail": null,
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "security.route-auth",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "2 route file(s) inspected; 0 unguarded mutation route(s)",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "security.tenant-isolation",
+          "status": "SKIPPED",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 0.0,
+          "achieved_weight": 0.0,
+          "skip_reason": "no multi-tenant identifiers found (single-tenant or not a SaaS app)",
+          "detail": null,
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "security.billing-trust",
+          "status": "SKIPPED",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 0.0,
+          "achieved_weight": 0.0,
+          "skip_reason": "no billing/payment modules detected",
+          "detail": null,
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "security.dependency-audit",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "1 lockfile(s) inspected offline; 0 known-vulnerable pin(s)",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "security.bandit",
+          "status": "SKIPPED_NO_DEPS",
+          "provenance": "VERIFIED_FACT",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.0,
+          "skip_reason": "executable not available: bandit",
+          "detail": null,
+          "command": "bandit -r . -f json -q",
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "security.semgrep",
+          "status": "SKIPPED_NO_DEPS",
+          "provenance": "VERIFIED_FACT",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.0,
+          "skip_reason": "executable not available: semgrep",
+          "detail": null,
+          "command": "semgrep --config auto --json --quiet --metrics=off .",
+          "exit_code": null,
+          "duration_ms": null
+        }
+      ],
+      "penalty_applied": 0.0,
+      "bonus_applied": 0.0,
+      "capped_by_rule": null
+    },
+    "code_quality": {
+      "factor": "code_quality",
+      "weight": 0.2,
+      "raw_score": 98.0,
+      "weighted_contribution": 19.6,
+      "confidence": 0.4625,
+      "checks_run": 3,
+      "checks_skipped": 2,
+      "skip_reasons": [
+        "dependency not installed locally"
+      ],
+      "summary": "typecheck.mypy skipped (dependency not installed locally). code_quality.ruff skipped (dependency not installed locally). 183 LOC across 14 analysed files; 1 quality findings. Largest deductions: QUALITY-MISSING-ANNOTATIONS −2 1 check(s) skipped.",
+      "findings": [
+        {
+          "id": "ev_92e8966684829d71",
+          "factor": "code_quality",
+          "severity": "LOW",
+          "provenance": "STATIC_OBSERVATION",
+          "confidence": 0.7,
+          "rule_id": "QUALITY-MISSING-ANNOTATIONS",
+          "title": "Public functions missing return annotations",
+          "description": "5+ functions lack return type annotations, limiting static checking.",
+          "file_path": null,
+          "line_start": null,
+          "line_end": null,
+          "snippet": null,
+          "remediation": "Add annotations and enforce them with `mypy --strict` in CI.",
+          "tool_source": "heuristic-ast",
+          "raw_tool_output": null
+        }
+      ],
+      "tool_runs": [
+        {
+          "check_id": "code_quality.python-annotations",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "5 public functions without return annotations",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "code_quality.hotspots",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "0 file(s) over 500 LOC",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "code_quality.architecture",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "2 top-level module(s); 0 UI→DB coupling hit(s)",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "code_quality.typecheck.mypy",
+          "status": "SKIPPED_NO_DEPS",
+          "provenance": "VERIFIED_FACT",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.0,
+          "skip_reason": "dependency not installed locally",
+          "detail": null,
+          "command": "/usr/local/bin/python3 -m mypy --ignore-missing-imports .",
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "code_quality.ruff",
+          "status": "SKIPPED_NO_DEPS",
+          "provenance": "VERIFIED_FACT",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.0,
+          "skip_reason": "dependency not installed locally",
+          "detail": null,
+          "command": "/usr/local/bin/python3 -m ruff check --output-format concise .",
+          "exit_code": null,
+          "duration_ms": null
+        }
+      ],
+      "penalty_applied": 2.0,
+      "bonus_applied": 0.0,
+      "capped_by_rule": null
+    },
+    "functionality": {
+      "factor": "functionality",
+      "weight": 0.2,
+      "raw_score": 87.0,
+      "weighted_contribution": 17.4,
+      "confidence": 0.5625,
+      "checks_run": 3,
+      "checks_skipped": 1,
+      "skip_reasons": [
+        "no production build command is executable (missing node_modules / build script or Python package root)"
+      ],
+      "summary": "Build verification skipped — reported as unverified, not as a build failure. 1 test runner(s), 1 entry point(s) resolved. Credits: environment variables fully documented +3, routers mounted in an entry point +2 1 check(s) skipped.",
+      "findings": [],
+      "tool_runs": [
+        {
+          "check_id": "functionality.build",
+          "status": "SKIPPED_NO_DEPS",
+          "provenance": "VERIFIED_FACT",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.0,
+          "skip_reason": "no production build command is executable (missing node_modules / build script or Python package root)",
+          "detail": null,
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "functionality.env-parity",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "1 env vars referenced; 3 documented; 0 undocumented",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "functionality.stub-scan",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "0 TODO/FIXME markers (0.0 per 1000 LOC)",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "functionality.route-wiring",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "4 route declarations; 1 mount/include statements",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        }
+      ],
+      "penalty_applied": 6.0,
+      "bonus_applied": 5.0,
+      "capped_by_rule": null
+    },
+    "testing": {
+      "factor": "testing",
+      "weight": 0.2,
+      "raw_score": 91.0,
+      "weighted_contribution": 18.2,
+      "confidence": 0.755,
+      "checks_run": 4,
+      "checks_skipped": 0,
+      "skip_reasons": [],
+      "summary": "Verified test run: 5 passed, 0 failed (`/usr/local/bin/python3 -m pytest -q --no-header -p no:cacheprovider`). 1 testing/reliability finding(s); 0 check(s) skipped. Largest deductions: TEST-NO-E2E −2 Credits: 5 tests passed in sandbox +8",
+      "findings": [
+        {
+          "id": "ev_10ac98f1b9da9889",
+          "factor": "testing",
+          "severity": "LOW",
+          "provenance": "STATIC_OBSERVATION",
+          "confidence": 0.7,
+          "rule_id": "TEST-NO-E2E",
+          "title": "No end-to-end tests",
+          "description": "No Playwright/Cypress specs were found, so user journeys are unverified.",
+          "file_path": null,
+          "line_start": null,
+          "line_end": null,
+          "snippet": null,
+          "remediation": "Add a small Playwright suite covering login and the primary booking/payment path.",
+          "tool_source": "heuristic-fs",
+          "raw_tool_output": null
+        }
+      ],
+      "tool_runs": [
+        {
+          "check_id": "testing.discovery",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "2 test file(s); runners=['pytest']; configs=['conftest.py', 'test_rooms.py']",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "testing.pyramid",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "unit=2 integration=0 e2e=0",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "testing.pytest",
+          "status": "OK",
+          "provenance": "VERIFIED_FACT",
+          "planned_weight": 1.0,
+          "achieved_weight": 1.0,
+          "skip_reason": null,
+          "detail": "testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n5 passed, 1 warning in 0.38s",
+          "command": "/usr/local/bin/python3 -m pytest -q --no-header -p no:cacheprovider",
+          "exit_code": 0,
+          "duration_ms": 927
+        },
+        {
+          "check_id": "testing.reliability",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "0 error-handling gap(s) detected across 8 source files",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        }
+      ],
+      "penalty_applied": 2.0,
+      "bonus_applied": 8.0,
+      "capped_by_rule": null
+    },
+    "docs_devops": {
+      "factor": "docs_devops",
+      "weight": 0.15,
+      "raw_score": 67.0,
+      "weighted_contribution": 10.05,
+      "confidence": 0.7125,
+      "checks_run": 5,
+      "checks_skipped": 1,
+      "skip_reasons": [
+        "no Dockerfile (deployment may be platform-managed)"
+      ],
+      "summary": "1 CI file(s), 0 container file(s), 1 lockfile(s). Largest deductions: DEVOPS-GITIGNORE-MISSING-NODE_MODULES −6, DOCS-README-MISSING-DEPLOY −2, DOCS-README-MISSING-OVERVIEW −2 Credits: usable README +5, dependency versions pinned by a lockfile +8, CI runs build/tests +6 1 check(s) skipped.",
+      "findings": [
+        {
+          "id": "ev_790b033447933c9c",
+          "factor": "docs_devops",
+          "severity": "LOW",
+          "provenance": "STATIC_OBSERVATION",
+          "confidence": 0.85,
+          "rule_id": "DOCS-README-MISSING-OVERVIEW",
+          "title": "README has no overview section",
+          "description": "Documentation does not cover `overview`.",
+          "file_path": "README.md",
+          "line_start": null,
+          "line_end": null,
+          "snippet": null,
+          "remediation": "Add a `overview` section to `README.md`.",
+          "tool_source": "heuristic-text",
+          "raw_tool_output": null
+        },
+        {
+          "id": "ev_644e03f7e7ae0559",
+          "factor": "docs_devops",
+          "severity": "LOW",
+          "provenance": "STATIC_OBSERVATION",
+          "confidence": 0.85,
+          "rule_id": "DOCS-README-MISSING-DEPLOY",
+          "title": "README has no deploy section",
+          "description": "Documentation does not cover `deploy`.",
+          "file_path": "README.md",
+          "line_start": null,
+          "line_end": null,
+          "snippet": null,
+          "remediation": "Add a `deploy` section to `README.md`.",
+          "tool_source": "heuristic-text",
+          "raw_tool_output": null
+        },
+        {
+          "id": "ev_930b48f11d1214b6",
+          "factor": "docs_devops",
+          "severity": "MEDIUM",
+          "provenance": "STATIC_OBSERVATION",
+          "confidence": 0.9,
+          "rule_id": "DEVOPS-GITIGNORE-MISSING-NODE_MODULES",
+          "title": ".gitignore does not exclude node_modules",
+          "description": "`node_modules` can be committed accidentally.",
+          "file_path": ".gitignore",
+          "line_start": null,
+          "line_end": null,
+          "snippet": null,
+          "remediation": "Add `node_modules` to `.gitignore` and purge it from history if already committed.",
+          "tool_source": "heuristic-text",
+          "raw_tool_output": null
+        }
+      ],
+      "tool_runs": [
+        {
+          "check_id": "docs_devops.readme",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "README: 95 words; sections present=['architecture', 'env', 'install', 'prerequisites', 'run', 'tests']",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "docs_devops.gitignore",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "missing ignore patterns: ['node_modules']",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "docs_devops.lockfile",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "lockfiles=['requirements.txt']",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "docs_devops.dockerfile",
+          "status": "SKIPPED",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 0.0,
+          "achieved_weight": 0.0,
+          "skip_reason": "no Dockerfile (deployment may be platform-managed)",
+          "detail": null,
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "docs_devops.ci",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "CI files: ['.github/workflows/ci.yml']",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        },
+        {
+          "check_id": "docs_devops.env-example",
+          "status": "OK",
+          "provenance": "STATIC_OBSERVATION",
+          "planned_weight": 1.0,
+          "achieved_weight": 0.75,
+          "skip_reason": null,
+          "detail": "env examples: ['.env.example']",
+          "command": null,
+          "exit_code": null,
+          "duration_ms": null
+        }
+      ],
+      "penalty_applied": 10.0,
+      "bonus_applied": 22.0,
+      "capped_by_rule": null
+    }
+  },
+  "executive_summary": "healthy_fastapi_app scores 90/100 (grade A+) with 59% verification confidence and is production ready with minor debt. Stack detected: FastAPI, GitHub Actions, Pydantic. The weakest factors are docs devops (67/100) and functionality (87/100). Note: 8 check(s) could not be executed in this environment, so the score is provisional rather than exhaustive — see the per-factor skip reasons and confidence figure before acting on it.",
+  "top_priorities": [
+    "P1: Add `node_modules` to `.gitignore` and purge it from history if already committed. — .gitignore (.gitignore does not exclude node_modules) [ev_930b48f11d1214b6]"
+  ],
+  "warnings": [
+    "LOW_CONFIDENCE_WARNING: only 59% of planned checks could be verified, so treat this score as provisional. Skipped checks — security: no file-upload handlers detected; security: no multi-tenant identifiers found (single-tenant or not a SaaS app); security: no billing/payment modules detected; security: executable not available: bandit; security: executable not available: semgrep; code_quality: dependency not installed locally."
+  ],
+  "status": "COMPLETED"
+}

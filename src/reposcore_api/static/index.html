@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RepoScore — evidence-based repository audit</title>
+<style>
+  :root {
+    --bg: #0A0A0A;
+    --panel: #141414;
+    --panel-alt: #1B1B1B;
+    --line: #2A2A2A;
+    --text: #F5F5F5;
+    --muted: #8A8A8A;
+    --red: #EF4444;
+    --green: #10B981;
+    --amber: #F59E0B;
+    --violet: #A78BFA;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    padding: 28px 22px 72px;
+  }
+  a { color: var(--green); }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+
+  /* ---------- header ---------- */
+  header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 26px;
+  }
+  .wordmark { font-size: 22px; letter-spacing: -0.02em; font-weight: 700; margin: 0; }
+  .wordmark span { color: var(--muted); font-weight: 400; }
+  .tagline { color: var(--muted); font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; margin-top: 4px; }
+  .health { text-align: right; color: var(--muted); font-size: 11px; }
+  .health b { color: var(--text); font-weight: 500; }
+
+  /* ---------- panels ---------- */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 18px 18px 20px;
+    margin-bottom: 18px;
+  }
+  .panel > h2 {
+    margin: 0 0 14px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--muted); font-weight: 500;
+  }
+  .grid { display: grid; gap: 18px; }
+  .grid.two { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 900px) { .grid.two { grid-template-columns: 1fr; } }
+
+  /* ---------- launcher ---------- */
+  label.field { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  input[type=text], select {
+    width: 100%; background: #0E0E0E; color: var(--text); border: 1px solid var(--line);
+    padding: 10px 12px; font-family: var(--mono); font-size: 13px; outline: none;
+  }
+  input[type=text]:focus, select:focus { border-color: var(--green); }
+  .row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+  .row > div { flex: 1 1 220px; }
+  .check { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 12px; user-select: none; }
+  .check input { accent-color: var(--green); width: 14px; height: 14px; }
+  button {
+    background: var(--text); color: #0A0A0A; border: 1px solid var(--text);
+    padding: 10px 20px; font-family: var(--mono); font-size: 12px; font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase; cursor: pointer;
+  }
+  button:hover { background: var(--green); border-color: var(--green); color: #06261C; }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button.ghost { background: transparent; color: var(--text); }
+  button.ghost:hover { background: var(--panel-alt); color: var(--text); border-color: var(--muted); }
+  .hint { color: var(--muted); font-size: 11px; margin-top: 8px; }
+  .err { color: var(--red); font-size: 12px; margin-top: 10px; min-height: 16px; }
+
+  /* ---------- alert banner ---------- */
+  .alert {
+    border: 1px solid var(--red); border-left: 6px solid var(--red);
+    background: linear-gradient(90deg, rgba(239,68,68,.14), rgba(239,68,68,.03));
+    padding: 16px 18px; margin-bottom: 18px;
+  }
+  .alert h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
+  .alert p { margin: 0; color: var(--text); }
+  .alert ul { margin: 10px 0 0; padding-left: 18px; color: var(--muted); }
+
+  /* ---------- verdict ---------- */
+  .verdict { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: center; }
+  @media (max-width: 800px) { .verdict { grid-template-columns: 1fr; } }
+  .scorebox { border: 1px solid var(--line); padding: 16px; text-align: center; background: var(--panel-alt); }
+  .scorebox .num { font-size: 54px; line-height: 1; letter-spacing: -.03em; font-weight: 700; }
+  .scorebox .den { color: var(--muted); font-size: 12px; }
+  .scorebox .grade { margin-top: 10px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 0; }
+  .kv dt { color: var(--muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+  .kv dd { margin: 0; }
+  .tag { display: inline-block; padding: 1px 7px; border: 1px solid var(--line); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
+  .tag.green { color: var(--green); border-color: rgba(16,185,129,.5); }
+  .tag.red { color: var(--red); border-color: rgba(239,68,68,.5); }
+  .tag.amber { color: var(--amber); border-color: rgba(245,158,11,.5); }
+  .tag.violet { color: var(--violet); border-color: rgba(167,139,250,.5); }
+  .tag.muted { color: var(--muted); }
+  .summary { margin-top: 16px; color: var(--text); border-top: 1px solid var(--line); padding-top: 14px; }
+  .summary p { margin: 0 0 10px; }
+  .prio { margin: 0; padding-left: 20px; color: var(--text); }
+  .prio li { margin-bottom: 6px; }
+  .prio li b { color: var(--amber); }
+
+  /* ---------- factor bars ---------- */
+  .factor { display: grid; grid-template-columns: 190px 1fr 120px; gap: 14px; align-items: center; padding: 9px 0; border-bottom: 1px solid #1F1F1F; }
+  .factor:last-child { border-bottom: none; }
+  .factor .name { font-size: 12px; letter-spacing: .04em; }
+  .factor .name small { display: block; color: var(--muted); font-size: 10.5px; letter-spacing: .08em; }
+  .bar { height: 10px; background: #1F1F1F; position: relative; overflow: hidden; }
+  .bar > i { position: absolute; inset: 0 auto 0 0; display: block; }
+  .factor .nums { text-align: right; font-size: 12px; }
+  .factor .nums small { display: block; color: var(--muted); font-size: 10.5px; }
+
+  /* ---------- terminal ---------- */
+  #terminal {
+    background: #070707; border: 1px solid var(--line); padding: 14px;
+    height: 260px; overflow-y: auto; font-size: 12px;
+  }
+  #terminal .ln { display: grid; grid-template-columns: 74px 168px 92px 1fr; gap: 10px; white-space: nowrap; }
+  #terminal .ln .t { color: #4A4A4A; }
+  #terminal .ln .s { color: var(--text); }
+  #terminal .ln .st { letter-spacing: .06em; }
+  #terminal .ln .m { color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+  #terminal .ln.COMPLETED .st { color: var(--green); }
+  #terminal .ln.STARTED .st { color: var(--muted); }
+  #terminal .ln.PROGRESS .st { color: #6EA8FE; }
+  #terminal .ln.WARNING .st { color: var(--amber); }
+  #terminal .ln.FAILED .st { color: var(--red); }
+  #terminal .cursor { display:inline-block; width:7px; height:13px; background: var(--green); animation: blink 1s steps(1) infinite; vertical-align: -2px; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ---------- evidence table ---------- */
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .filters select, .filters input { width: auto; min-width: 140px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #1F1F1F; vertical-align: top; }
+  th { color: var(--muted); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; position: sticky; top: 0; background: var(--panel); }
+  tbody tr:hover { background: #191919; }
+  td.loc { color: var(--muted); white-space: nowrap; }
+  td.snip { color: #6F6F6F; font-size: 11px; max-width: 420px; }
+  td.snip code { color: #9A9A9A; }
+  .sev { font-size: 10.5px; letter-spacing: .1em; }
+  .sev.CRITICAL { color: var(--red); font-weight: 700; }
+  .sev.HIGH { color: var(--red); }
+  .sev.MEDIUM { color: var(--amber); }
+  .sev.LOW { color: #6EA8FE; }
+  .sev.INFO { color: var(--muted); }
+  .prov.VERIFIED_FACT { color: var(--green); }
+  .prov.STATIC_OBSERVATION { color: var(--amber); }
+  .prov.AI_INTERPRETATION { color: var(--violet); }
+  .tablewrap { max-height: 520px; overflow: auto; border: 1px solid var(--line); }
+
+  /* ---------- history ---------- */
+  .history tr { cursor: pointer; }
+  .empty { color: var(--muted); padding: 18px 0; }
+  footer { color: #4A4A4A; font-size: 11px; margin-top: 34px; border-top: 1px solid var(--line); padding-top: 14px; display:flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;}
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1 class="wordmark">RepoScore <span>v2.0 / bridge</span></h1>
+      <div class="tagline">Evidence-based production-readiness audit · 5 factors · provenance-tagged</div>
+    </div>
+    <div class="health" id="health">
+      <b>status</b> connecting…<br>
+      <span id="health-detail"></span>
+    </div>
+  </header>
+
+  <!-- ================= launcher ================= -->
+  <section class="panel">
+    <h2>New audit</h2>
+    <div class="row">
+      <div style="flex:2 1 420px">
+        <label class="field" for="target">Repository path or git URL</label>
+        <input id="target" type="text" placeholder="/path/to/repository   ·   https://github.com/org/repo.git" spellcheck="false" />
+      </div>
+      <div style="flex:0 1 190px">
+        <label class="field" for="backend">Sandbox backend</label>
+        <select id="backend">
+          <option value="">default</option>
+          <option value="docker">docker</option>
+          <option value="subprocess">subprocess (local)</option>
+          <option value="none">none (static only)</option>
+        </select>
+      </div>
+      <div style="flex:0 1 150px">
+        <div class="check"><input id="offline" type="checkbox" checked /><label for="offline">Offline mode</label></div>
+      </div>
+      <div style="flex:0 0 auto">
+        <button id="run">Run audit</button>
+      </div>
+    </div>
+    <div class="hint">Offline mode makes zero outbound calls: deterministic analysers plus sandbox verification only. The repository is copied to an isolated workspace and never modified.</div>
+    <div class="err" id="launch-err"></div>
+  </section>
+
+  <!-- ================= live stream ================= -->
+  <section class="panel" id="stream-panel">
+    <h2>Pipeline <span id="stream-state" style="color:var(--muted)"></span></h2>
+    <div id="terminal" aria-live="polite"></div>
+  </section>
+
+  <!-- ================= report ================= -->
+  <div id="report" class="hidden">
+
+    <div class="alert hidden" id="critical-banner">
+      <h3>🛑 Critical security alert — production blocked</h3>
+      <p id="critical-summary"></p>
+      <ul id="critical-list"></ul>
+    </div>
+
+    <section class="panel">
+      <h2>Verdict</h2>
+      <div class="verdict">
+        <div class="scorebox">
+          <div class="num" id="score">—</div>
+          <div class="den">out of 100</div>
+          <div class="grade" id="grade">—</div>
+        </div>
+        <div>
+          <dl class="kv">
+            <dt>Target</dt><dd id="m-target">—</dd>
+            <dt>Confidence</dt><dd id="m-confidence">—</dd>
+            <dt>Production ready</dt><dd id="m-ready">—</dd>
+            <dt>Uncapped / cap</dt><dd id="m-cap">—</dd>
+            <dt>Sandbox</dt><dd id="m-sandbox">—</dd>
+            <dt>Mode</dt><dd id="m-mode">—</dd>
+            <dt>Findings</dt><dd id="m-findings">—</dd>
+            <dt>Audit id</dt><dd id="m-id">—</dd>
+          </dl>
+          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap">
+            <button class="ghost" id="dl-md">Download Markdown</button>
+            <button class="ghost" id="dl-json">Download JSON</button>
+            <button class="ghost accent" id="dl-prompt">Next build prompt ↓</button>
+          </div>
+          <div id="prompt-panel" class="hidden" style="margin-top:18px; border-top:1px solid var(--line); padding-top:14px">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap">
+              <div style="font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)">next build prompt</div>
+              <div style="display:flex; gap:8px">
+                <button class="ghost accent" id="copy-prompt">Copy</button>
+                <button class="ghost" id="toggle-prompt">Preview</button>
+              </div>
+            </div>
+            <div id="prompt-phases" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap"></div>
+            <pre id="prompt-body" class="hidden" style="margin-top:12px; max-height:420px; overflow:auto; white-space:pre-wrap; font-size:11.5px; line-height:1.55; background:var(--panel-alt); border:1px solid var(--line); padding:14px"></pre>
+          </div>
+        </div>
+      </div>
+      <div class="summary" id="summary"></div>
+    </section>
+
+    <div class="grid two">
+      <section class="panel">
+        <h2>Five-factor breakdown</h2>
+        <div id="factors"></div>
+      </section>
+      <section class="panel">
+        <h2>Warnings & skipped checks</h2>
+        <div id="warnings" class="empty">none</div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Evidence ledger</h2>
+      <div class="filters">
+        <select id="f-factor"><option value="">all factors</option></select>
+        <select id="f-severity"><option value="">all severities</option></select>
+        <select id="f-prov"><option value="">all provenance</option></select>
+        <input id="f-search" type="text" placeholder="filter text / path…" />
+        <span class="hint" id="f-count" style="margin:0; align-self:center"></span>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr><th>Severity</th><th>Provenance</th><th>Conf</th><th>Location</th><th>Rule</th><th>Finding / remediation</th></tr>
+          </thead>
+          <tbody id="evidence"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= history ================= -->
+  <section class="panel">
+    <h2>Audit history</h2>
+    <div class="tablewrap" style="max-height:280px">
+      <table>
+        <thead><tr><th>Audit id</th><th>Target</th><th>Status</th><th>Score</th><th>Grade</th><th>Ready</th><th>Created</th></tr></thead>
+        <tbody id="history"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <span>RepoScore v2.0 (Bridge Edition) — findings are provenance-tagged; secrets are redacted before storage.</span>
+    <span><a href="/docs" target="_blank" rel="noopener">OpenAPI</a></span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const state = { auditId: null, report: null, source: null, filters: {}, prompt: "", retries: 0 };
+
+  const SEV = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"];
+  const FACTOR_LABEL = {
+    security: "Security", code_quality: "Code Quality", functionality: "Functionality",
+    testing: "Testing & Reliability", docs_devops: "Docs & DevOps"
+  };
+  const FACTOR_WEIGHT = { security: .25, code_quality: .2, functionality: .2, testing: .2, docs_devops: .15 };
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const colour = (score) => score >= 80 ? "var(--green)" : score >= 60 ? "var(--amber)" : "var(--red)";
+
+  // ------------------------------------------------------------------ health
+  async function loadHealth() {
+    try {
+      const r = await fetch("/api/health");
+      const d = await r.json();
+      const label = d.status === "snapshot" ? "snapshot" : "online";
+      const tag = d.status === "snapshot" ? "amber" : "green";
+      $("health").innerHTML = `<b>status</b> <span class="tag ${tag}">${label}</span><br>
+        <span id="health-detail">v${esc(d.version)} · offline default ${d.offline_default} · sandbox ${esc(d.sandbox_backend)} · concurrency ${d.max_concurrency}</span>`;
+    } catch (e) {
+      $("health").innerHTML = `<b>status</b> <span class="tag red">offline</span>`;
+    }
+  }
+
+  // ------------------------------------------------------------------ terminal
+  function termLine(evt) {
+    const t = new Date(evt.timestamp || evt.server_time || Date.now());
+    const hh = String(t.getHours()).padStart(2, "0");
+    const mm = String(t.getMinutes()).padStart(2, "0");
+    const ss = String(t.getSeconds()).padStart(2, "0");
+    const el = document.createElement("div");
+    el.className = "ln " + esc(evt.status || "");
+    el.innerHTML = `<span class="t">${hh}:${mm}:${ss}</span>
+      <span class="s">${esc(evt.stage || "")}</span>
+      <span class="st">${esc(evt.status || "")}</span>
+      <span class="m">${esc(evt.message || "")}</span>`;
+    const term = $("terminal");
+    term.appendChild(el);
+    term.scrollTop = term.scrollHeight;
+  }
+  function termNote(text, cls) {
+    const el = document.createElement("div");
+    el.className = "ln " + (cls || "");
+    el.innerHTML = `<span class="t"></span><span class="s"></span><span class="st"></span><span class="m">${esc(text)}</span>`;
+    const term = $("terminal");
+    term.appendChild(el);
+    term.scrollTop = term.scrollHeight;
+  }
+  function resetTerminal() { $("terminal").innerHTML = ""; }
+
+  // ------------------------------------------------------------------ launch
+  async function launch() {
+    const target = $("target").value.trim();
+    $("launch-err").textContent = "";
+    if (!target) { $("launch-err").textContent = "Enter a repository path or git URL."; return; }
+    $("run").disabled = true;
+    state.retries = 0;
+    if (state.source) { state.source.close(); state.source = null; }
+    resetTerminal();
+    $("report").classList.add("hidden");
+    $("stream-state").textContent = "starting…";
+    termNote(`submitting ${target} …`);
+
+    const body = {
+      target,
+      offline: $("offline").checked,
+      sandbox: $("backend").value !== "none",
+      formats: ["md", "json"],
+    };
+    if ($("backend").value) body.sandbox_backend = $("backend").value;
+
+    try {
+      const res = await fetch("/api/audits", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      state.auditId = data.audit_id;
+      termNote(`audit ${data.audit_id} accepted — streaming pipeline events…`);
+      stream(data.audit_id);
+      loadHistory();
+    } catch (err) {
+      $("launch-err").textContent = "Could not start audit: " + (err.message || err);
+      termNote("submission failed: " + (err.message || err), "FAILED");
+      $("run").disabled = false;
+    }
+  }
+
+  // -------------------------------------------------------------------- SSE
+  function stream(auditId) {
+    if (state.source) { state.source.close(); state.source = null; }
+    if (state.source) { state.source.close(); state.source = null; }
+    const source = new EventSource(`/api/audits/${encodeURIComponent(auditId)}/stream`);
+    state.source = source;
+    state.retries = 0;
+    $("stream-state").textContent = `streaming ${auditId}`;
+
+    source.addEventListener("stage", (e) => {
+      try { termLine(JSON.parse(e.data)); } catch (_) {}
+    });
+    source.addEventListener("done", (e) => {
+      let reason = "";
+      try { reason = JSON.parse(e.data).reason || ""; } catch (_) {}
+      termNote(`stream closed (${reason || "finished"})`, "COMPLETED");
+      source.close();
+      state.source = null;
+      state.retries = 0;
+      $("stream-state").textContent = "finished";
+      $("run").disabled = false;
+      loadReport(auditId);
+      loadHistory();
+    });
+    source.onerror = () => {
+      // A single network blip must not kill the live feed: retry twice, then fall back to polling.
+      state.retries = (state.retries || 0) + 1;
+      if (state.retries <= 2) {
+        $("stream-state").textContent = `stream interrupted — reconnecting (${state.retries}/2)`;
+        setTimeout(() => { if (!state.source) stream(auditId); }, 1200 * state.retries);
+        return;
+      }
+      source.close();
+      state.source = null;
+      $("stream-state").textContent = "stream error — falling back to polling";
+      pollUntilDone(auditId);
+    };
+  }
+
+  async function pollUntilDone(auditId) {
+    for (let i = 0; i < 200; i++) {
+      let r;
+      try {
+        r = await fetch(`/api/audits/${encodeURIComponent(auditId)}`);
+      } catch (_) {
+        await new Promise((res) => setTimeout(res, 2000));
+        continue;
+      }
+      if (r.status === 200) { $("run").disabled = false; loadReport(auditId); loadHistory(); return; }
+      if (r.status === 404) {
+        $("run").disabled = false;
+        $("stream-state").textContent = "audit not found";
+        termNote(`audit ${auditId} is unknown to the server`, "FAILED");
+        return;
+      }
+      if (r.status === 202) {
+        const body = await r.json().catch(() => ({}));
+        if (String(body.status || "").toUpperCase() === "FAILED") {
+          $("run").disabled = false;
+          $("stream-state").textContent = "audit failed";
+          termNote(`audit ${auditId} FAILED — see the event log above`, "FAILED");
+          return;
+        }
+      }
+      await new Promise((res) => setTimeout(res, 1500));
+    }
+    $("run").disabled = false;
+    $("stream-state").textContent = "timed out waiting for the audit";
+  }
+
+  // ------------------------------------------------------------------ report
+  async function loadReport(auditId) {
+    const res = await fetch(`/api/audits/${encodeURIComponent(auditId)}`);
+    if (!res.ok) { termNote("report not available yet", "WARNING"); return; }
+    const report = await res.json();
+    state.report = report;
+    render(report);
+    $("report").classList.remove("hidden");
+  }
+
+  function factorFindings(report) {
+    const out = [];
+    Object.entries(report.factors || {}).forEach(([name, f]) => {
+      (f.findings || []).forEach((fi) => out.push({ ...fi, factor: fi.factor || name }));
+    });
+    return out;
+  }
+
+  function render(report) {
+    const findings = factorFindings(report);
+    const alert = report.critical_alert || {};
+
+    // critical banner
+    if (alert.triggered) {
+      $("critical-banner").classList.remove("hidden");
+      $("critical-summary").textContent = alert.summary || "";
+      $("critical-list").innerHTML = (report.critical_alerts || [])
+        .slice(0, 8)
+        .map((f) => `<li>${esc(f.title)} — <span style="color:var(--text)">${esc(f.file_path || "(repo-wide)")}${f.line_start ? ":" + f.line_start : ""}</span> <span class="tag muted">${esc(f.rule_id)}</span></li>`)
+        .join("");
+    } else {
+      $("critical-banner").classList.add("hidden");
+    }
+
+    // verdict
+    $("score").textContent = report.overall_score.toFixed(1);
+    $("score").style.color = colour(report.overall_score);
+    $("grade").textContent = "grade " + report.grade;
+    $("grade").style.color = colour(report.overall_score);
+    $("m-target").textContent = report.target_name + "  " + (report.target_uri || "");
+    $("m-confidence").innerHTML = `${(report.overall_confidence * 100).toFixed(0)}% <span class="tag ${report.overall_confidence >= 0.6 ? "green" : "amber"}">${report.overall_confidence >= 0.6 ? "verified" : "provisional"}</span>`;
+    $("m-ready").innerHTML = report.production_ready
+      ? '<span class="tag green">production ready</span>'
+      : '<span class="tag red">not production ready</span>';
+    if (!report.cap_applied) {
+      $("m-cap").innerHTML = `${report.uncapped_score.toFixed(1)} · no cap`;
+    } else if (report.uncapped_score > report.overall_score) {
+      $("m-cap").innerHTML =
+        `${report.uncapped_score.toFixed(1)} → ${report.overall_score.toFixed(1)} · <span class="tag red">${esc(report.cap_applied)}</span>`;
+    } else {
+      // The raw score was already below the cap: the guardrail is active but changes nothing numeric.
+      $("m-cap").innerHTML =
+        `${report.overall_score.toFixed(1)} · <span class="tag red">${esc(report.cap_applied)} active</span> <span class="tag muted">below cap</span>`;
+    }
+    $("m-sandbox").innerHTML = report.sandbox_available
+      ? '<span class="tag green">available</span>'
+      : '<span class="tag amber">unavailable — execution checks skipped</span>';
+    $("m-mode").textContent = report.offline_mode ? "offline / deterministic" : "LLM-enriched";
+    $("m-findings").textContent = `${findings.length} total · ${(report.critical_alerts || []).length} critical`;
+    $("m-id").textContent = report.audit_id;
+
+    // summary + priorities
+    const prios = (report.top_priorities || []).map((p) => {
+      const m = p.match(/^(P[0-2]):\s*(.*)$/);
+      return m ? `<li><b>${esc(m[1])}</b> ${esc(m[2])}</li>` : `<li>${esc(p)}</li>`;
+    }).join("");
+    $("summary").innerHTML = `<p>${esc(report.executive_summary || "")}</p>` +
+      (prios ? `<div style="color:var(--muted); font-size:11px; letter-spacing:.1em; text-transform:uppercase; margin:14px 0 6px">prioritised remediation</div><ol class="prio">${prios}</ol>` : "");
+
+    // factors
+    $("factors").innerHTML = Object.entries(report.factors || {}).map(([name, f]) => `
+      <div class="factor">
+        <div class="name">${esc(FACTOR_LABEL[name] || name)}<small>weight ${(f.weight * 100).toFixed(0)}% · ${f.checks_run} run / ${f.checks_skipped} skipped</small></div>
+        <div class="bar"><i style="width:${Math.max(1, f.raw_score)}%; background:${colour(f.raw_score)}"></i></div>
+        <div class="nums">${f.raw_score.toFixed(1)}<small>conf ${(f.confidence * 100).toFixed(0)}%</small></div>
+      </div>`).join("") || '<div class="empty">no factor data</div>';
+
+    // warnings
+    const warns = (report.warnings || []).map((w) => `<div style="color:var(--amber); margin-bottom:8px">⚠ ${esc(w)}</div>`).join("");
+    const skips = Object.entries(report.factors || {}).flatMap(([name, f]) =>
+      (f.skip_reasons || []).map((r) => `<div style="color:var(--muted); margin-bottom:4px">· <b>${esc(FACTOR_LABEL[name] || name)}</b> — ${esc(r)}</div>`)
+    ).join("");
+    $("warnings").innerHTML = (warns + skips) || '<div class="empty">none — every planned check executed</div>';
+
+    loadPrompt(report);
+
+    // evidence filters
+    populateFilters(findings);
+    renderEvidence(findings);
+  }
+
+  function populateFilters(findings) {
+    const fF = $("f-factor"), fS = $("f-severity"), fP = $("f-prov");
+    if (fF.options.length <= 1) {
+      const factors = [...new Set(findings.map((f) => f.factor))].sort();
+      fF.innerHTML = '<option value="">all factors</option>' + factors.map((f) => `<option value="${esc(f)}">${esc(FACTOR_LABEL[f] || f)}</option>`).join("");
+      fS.innerHTML = '<option value="">all severities</option>' + SEV.map((s) => `<option value="${s}">${s}</option>`).join("");
+      fP.innerHTML = '<option value="">all provenance</option>' +
+        ["VERIFIED_FACT", "STATIC_OBSERVATION", "AI_INTERPRETATION"].map((p) => `<option value="${p}">${p}</option>`).join("");
+      [fF, fS, fP].forEach((el) => el.addEventListener("change", () => renderEvidence(factorFindings(state.report))));
+      $("f-search").addEventListener("input", () => renderEvidence(factorFindings(state.report)));
+    }
+  }
+
+  function renderEvidence(findings) {
+    const factor = $("f-factor").value, severity = $("f-severity").value;
+    const prov = $("f-prov").value, q = $("f-search").value.trim().toLowerCase();
+    const filtered = findings.filter((f) =>
+      (!factor || f.factor === factor) && (!severity || f.severity === severity) &&
+      (!prov || f.provenance === prov) &&
+      (!q || `${f.title} ${f.rule_id} ${f.file_path || ""} ${f.description || ""}`.toLowerCase().includes(q))
+    ).sort((a, b) => SEV.indexOf(a.severity) - SEV.indexOf(b.severity) || String(a.file_path).localeCompare(String(b.file_path)));
+
+    $("f-count").textContent = `${filtered.length} of ${findings.length} findings`;
+    $("evidence").innerHTML = filtered.map((f) => `
+      <tr>
+        <td class="sev ${esc(f.severity)}">${esc(f.severity)}</td>
+        <td class="prov ${esc(f.provenance)}" style="font-size:10.5px">${esc(f.provenance)}</td>
+        <td style="color:var(--muted)">${Number(f.confidence).toFixed(2)}</td>
+        <td class="loc">${esc(f.file_path || "(repo-wide)")}${f.line_start ? ":" + f.line_start : ""}</td>
+        <td style="color:var(--muted); font-size:11px">${esc(f.rule_id)}</td>
+        <td class="snip"><strong style="color:var(--text)">${esc(f.title)}</strong><br>${esc(f.description || "")}
+          ${f.snippet ? `<br><code>${esc(f.snippet)}</code>` : ""}
+          <br><span style="color:var(--green)">↳ ${esc(f.remediation || "")}</span></td>
+      </tr>`).join("") || '<tr><td colspan="6" class="empty">no findings match the current filters</td></tr>';
+  }
+
+  // ------------------------------------------------------------------- history
+  async function loadHistory() {
+    try {
+      const res = await fetch("/api/audits?limit=30");
+      const data = await res.json();
+      const rows = (data.audits || []).map((a) => `
+        <tr data-id="${esc(a.audit_id)}">
+          <td>${esc(a.audit_id)}</td>
+          <td>${esc(a.target_name)}</td>
+          <td>${esc(a.status)}</td>
+          <td style="color:${a.overall_score != null ? colour(a.overall_score) : "var(--muted)"}">${a.overall_score != null ? a.overall_score.toFixed(1) : "—"}</td>
+          <td>${esc(a.grade || "—")}</td>
+          <td>${a.production_ready == null ? "—" : a.production_ready ? '<span class="tag green">yes</span>' : '<span class="tag red">no</span>'}</td>
+          <td style="color:var(--muted)">${a.created_at ? esc(new Date(a.created_at).toLocaleString()) : "—"}</td>
+        </tr>`).join("");
+      $("history").innerHTML = rows || '<tr><td colspan="7" class="empty">no audits yet</td></tr>';
+      $("history").querySelectorAll("tr[data-id]").forEach((tr) => {
+        tr.addEventListener("click", () => loadReport(tr.dataset.id));
+      });
+    } catch (_) { /* ignore */ }
+  }
+
+  // ------------------------------------------------------------- build prompt
+  async function loadPrompt(report) {
+    const panel = $("prompt-panel");
+    const meta = report.next_build_prompt;
+    if (!meta) { panel.classList.add("hidden"); return; }
+    const phases = meta.phases || {};
+    $("prompt-phases").innerHTML = Object.entries(phases)
+      .filter(([, n]) => n > 0)
+      .map(([p, n]) => `<span class="tag ${p === "P0" ? "red" : p === "P1" ? "amber" : ""}">${p} · ${n}</span>`)
+      .join("") + `<span class="tag muted">${meta.task_count} tasks total</span>`;
+    panel.classList.remove("hidden");
+    try {
+      const res = await fetch(meta.download_url);
+      state.prompt = res.ok ? await res.text() : "";
+      if (state.prompt) $("prompt-body").textContent = state.prompt;
+    } catch (_) { /* preview is best-effort */ }
+  }
+
+  async function copyPrompt() {
+    const text = state.prompt || $("prompt-body").textContent || "";
+    if (!text) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        flash("copied");
+        return;
+      }
+      throw new Error("clipboard API unavailable");
+    } catch (_) {
+      try {
+        const zone = document.createElement("textarea");
+        zone.value = text;
+        zone.setAttribute("readonly", "");
+        zone.style.position = "fixed";
+        zone.style.opacity = "0";
+        document.body.appendChild(zone);
+        zone.select();
+        const ok = document.execCommand("copy");
+        zone.remove();
+        flash(ok ? "copied" : "press ⌘/Ctrl+C");
+      } catch (__) {
+        // Last resort: reveal the preview so the user can select it by hand.
+        $("prompt-body").classList.remove("hidden");
+        $("toggle-prompt").textContent = "Hide";
+        flash("select & copy");
+      }
+    }
+  }
+
+  function flash(msg) {
+    const el = $("copy-prompt");
+    const original = el.textContent;
+    el.textContent = msg;
+    setTimeout(() => { el.textContent = original; }, 1200);
+  }
+
+  // ------------------------------------------------------------------ download
+  function download(format) {
+    if (!state.report) return;
+    window.location.href = `/api/audits/${encodeURIComponent(state.report.audit_id)}/export?format=${format}`;
+  }
+  $("run").addEventListener("click", launch);
+  $("target").addEventListener("keydown", (e) => { if (e.key === "Enter") launch(); });
+  $("dl-md").addEventListener("click", () => download("md"));
+  $("dl-json").addEventListener("click", () => download("json"));
+  $("dl-prompt").addEventListener("click", () => download("prompt"));
+  $("copy-prompt").addEventListener("click", copyPrompt);
+  $("toggle-prompt").addEventListener("click", () => {
+    const body = $("prompt-body");
+    body.classList.toggle("hidden");
+    $("toggle-prompt").textContent = body.classList.contains("hidden") ? "Preview" : "Hide";
+  });
+
+  loadHealth();
+  loadHistory();
+  setInterval(loadHealth, 30000);
+})();
+</script>
+</body>
+</html>
